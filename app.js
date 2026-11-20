@@ -40,7 +40,7 @@ const ui = {
 };
 
 let lastWeather = null;
-let lastLocationLabel = '';
+let lastLocationLabel = defaultLocation.label;
 
 // Supabase 尚未設定時，天氣功能照常運作，只有穿搭區顯示提示
 const supabaseReady =
@@ -171,33 +171,9 @@ function renderWeather(data, labelFallback) {
   updateNotificationButtonState();
 }
 
-function attemptGeolocation() {
-  if (!('geolocation' in navigator)) {
-    setStatus('裝置不支援定位，改用預設城市');
-    setMessage('此瀏覽器不支援定位，改為顯示東吳大學（士林校區）天氣。');
-    fetchWeather(defaultLocation);
-    return;
-  }
-
-  setStatus('正在要求定位權限…');
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const { latitude, longitude } = pos.coords;
-      setStatus('已取得定位');
-      fetchWeather({ lat: latitude, lon: longitude, label: '目前位置' });
-    },
-    (err) => {
-      console.warn('Geolocation error', err);
-      setStatus('定位失敗，改用預設城市');
-      setMessage('無法取得定位，改為顯示東吳大學（士林校區）天氣。');
-      fetchWeather(defaultLocation);
-    },
-    {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0
-    }
-  );
+// 固定使用東吳大學（士林校區）的經緯度，不使用裝置定位
+function loadSchoolWeather() {
+  fetchWeather(defaultLocation);
 }
 
 /* ---------------- 通知 (沿用原本邏輯) ---------------- */
@@ -468,17 +444,7 @@ async function submitOutfit(e) {
 /* ---------------- 事件與初始化 ---------------- */
 
 function bindEvents() {
-  ui.refreshBtn.addEventListener('click', () => {
-    if (lastWeather && lastWeather.coord) {
-      fetchWeather({
-        lat: lastWeather.coord.lat,
-        lon: lastWeather.coord.lon,
-        label: lastLocationLabel,
-      });
-    } else {
-      attemptGeolocation();
-    }
-  });
+  ui.refreshBtn.addEventListener('click', loadSchoolWeather);
 
   ui.notifyBtn.addEventListener('click', requestNotificationPermission);
   ui.testNotifyBtn.addEventListener('click', sendTestNotification);
@@ -499,7 +465,7 @@ function init() {
     ui.recHint.textContent = '尚未設定 Supabase，穿搭功能暫時無法使用（設定方式見 README）。';
   }
 
-  attemptGeolocation();
+  loadSchoolWeather();
 }
 
 document.addEventListener('DOMContentLoaded', init);
