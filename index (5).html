@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>即時地區天氣監測</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div class="hero__text">
+        <p class="eyebrow">即時地區天氣監測</p>
+        <h1>東吳大學，現在的天空</h1>
+        <p class="sub">即時天氣、7 天預報、AI 出門提醒，還有大家的穿搭可以參考。</p>
+      </div>
+      <div class="hero__badge" aria-live="polite" id="statusBadge">載入中…</div>
+    </header>
+
+    <section class="card weather" aria-live="polite">
+      <div class="weather__header">
+        <div>
+          <p class="label">位置</p>
+          <p class="location" id="location">—</p>
+        </div>
+        <div class="temp-block">
+          <img id="icon" class="icon" alt="" hidden />
+          <p class="temp" id="temp">--°C</p>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="grid__item">
+          <p class="label">體感溫度</p>
+          <p class="value" id="feelsLike">—</p>
+        </div>
+        <div class="grid__item">
+          <p class="label">濕度</p>
+          <p class="value" id="humidity">—</p>
+        </div>
+        <div class="grid__item">
+          <p class="label">天氣狀況</p>
+          <p class="value" id="description">—</p>
+        </div>
+        <div class="grid__item">
+          <p class="label">更新時間</p>
+          <p class="value" id="updatedAt">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 今日出門提醒＋曬衣建議 ===== -->
+    <section class="card today">
+      <h2 class="section-title">今日出門提醒</h2>
+      <p class="tip" id="tipText" aria-live="polite">等待天氣資料…</p>
+      <div class="laundry" id="laundry" hidden>
+        <span class="laundry__label">👕 曬衣指數</span>
+        <span class="laundry__level" id="laundryLevel">—</span>
+        <p class="laundry__reason" id="laundryReason"></p>
+      </div>
+    </section>
+
+    <!-- ===== 未來 7 天預報 ===== -->
+    <section class="card">
+      <h2 class="section-title">未來 7 天</h2>
+      <div class="forecast" id="forecast"></div>
+    </section>
+
+    <section class="actions">
+      <button class="btn" id="refreshBtn">重新取得天氣</button>
+      <button class="btn" id="notifyBtn">開啟每日通知</button>
+      <button class="btn ghost" id="testNotifyBtn" disabled>發送測試通知</button>
+    </section>
+
+    <p class="note" id="message" role="status" aria-live="polite"></p>
+
+    <!-- ===== AI 穿搭小幫手 ===== -->
+    <section class="card chat">
+      <h2 class="section-title">問問穿搭小幫手</h2>
+      <p class="note">AI 會參考東吳現在的天氣，回答你的穿搭問題。</p>
+
+      <div class="chat__log" id="chatLog" aria-live="polite"></div>
+
+      <div class="chat__chips" id="chatChips">
+        <button type="button" class="chip">今天要帶外套嗎？</button>
+        <button type="button" class="chip">明天穿什麼好？</button>
+        <button type="button" class="chip">這週哪天適合曬衣服？</button>
+        <button type="button" class="chip">大家這種天氣都怎麼穿？</button>
+      </div>
+
+      <form class="chat__form" id="chatForm">
+        <input id="chatInput" type="text" maxlength="300" autocomplete="off" placeholder="例如：下午要去夜市，穿什麼好？" />
+        <button type="submit" class="btn" id="chatSendBtn">送出</button>
+      </form>
+    </section>
+
+    <!-- ===== 新增：穿搭分享 ===== -->
+    <section class="card outfit-upload">
+      <h2 class="section-title">分享我今天的穿搭</h2>
+      <p class="note">上傳時，系統會自動記下當下的氣溫與天氣。</p>
+
+      <form id="uploadForm" class="upload-form">
+        <label class="drop" for="photo">
+          <img id="preview" alt="" hidden />
+          <span id="dropText">選擇穿搭照片（JPG、PNG、WebP，上傳前會自動壓縮）</span>
+        </label>
+        <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
+
+        <div class="upload-form__fields">
+          <label class="field">
+            <span>備註（選填）</span>
+            <textarea id="outfitNote" maxlength="200" rows="3" placeholder="例如：外套有點厚，下午會熱"></textarea>
+          </label>
+          <fieldset class="feeling">
+            <legend>穿起來覺得（選填）</legend>
+            <label><input type="radio" name="feeling" value="cold" /> 🥶 會冷</label>
+            <label><input type="radio" name="feeling" value="ok" /> 😊 剛好</label>
+            <label><input type="radio" name="feeling" value="hot" /> 🥵 會熱</label>
+          </fieldset>
+          <button type="submit" class="btn" id="submitBtn">上傳穿搭</button>
+          <p class="note" id="uploadMsg" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="card outfit-gallery">
+      <div class="section-head">
+        <h2 class="section-title">跟今天天氣相近的穿搭</h2>
+        <button type="button" class="btn ghost" id="reloadOutfitsBtn">重新整理</button>
+      </div>
+      <p class="note" id="recHint" aria-live="polite"></p>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
