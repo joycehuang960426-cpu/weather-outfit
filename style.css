@@ -30,11 +30,8 @@ body {
 .app-shell {
   width: min(960px, 100%);
   display: grid;
-  grid-template-columns: minmax(0, 1fr); /* 防止 7 天預報把整頁撐寬（手機版） */
   gap: 20px;
 }
-
-.card { min-width: 0; }
 
 .hero {
   display: flex;
@@ -724,36 +721,6 @@ body {
 .more[open] > summary::before { content: "－ "; }
 .more[open] > summary { color: inherit; border-bottom: 1px solid var(--stroke); }
 .more__body { display: grid; gap: 14px; padding: 14px; }
-
-/* 手機版：天氣精簡、穿搭照片一排三張（人氣穿搭和一般照片同樣大小） */
-@media (max-width: 640px) {
-  .hero__text h1 { font-size: 22px; }
-  .hero__text .sub { font-size: 13px; }
-  .location { font-size: 17px; }
-  .temp { font-size: 34px; }
-  .icon { width: 40px; height: 40px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .grid__item { padding: 8px 10px; }
-  .value { font-size: 16px; }
-  .label { font-size: 12px; margin-bottom: 2px; }
-  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .actions .btn { padding: 8px 4px; font-size: 12px; }
-
-  .gallery,
-  .popular__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .popular { padding: 8px; }
-  .shot figcaption { padding: 6px; font-size: 11px; }
-  .shot__temp { padding: 0 5px; font-size: 11px; }
-  .shot__feeling, .shot__clo { display: none; }
-  .shot__note { font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .popular__badge { font-size: 10px; padding: 1px 6px; margin-bottom: 4px; }
-  .reacts { gap: 2px; margin-top: 6px; }
-  .react { font-size: 10px; gap: 1px; padding: 2px 0; }
-  .react-legend { font-size: 12px; }
-  .section-head { flex-wrap: wrap; gap: 8px; }
-  .section-title { font-size: 18px; }
-  .section-actions .btn { padding: 6px 10px; font-size: 12px; }
-}
 
 .section-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .section-actions a.btn { text-decoration: none; }
