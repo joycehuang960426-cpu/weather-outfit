@@ -51,23 +51,6 @@
       </div>
     </section>
 
-    <!-- ===== 今日出門提醒＋曬衣建議 ===== -->
-    <section class="card today">
-      <h2 class="section-title">今日出門提醒</h2>
-      <p class="tip" id="tipText" aria-live="polite">等待天氣資料…</p>
-      <div class="laundry" id="laundry" hidden>
-        <span class="laundry__label">👕 曬衣指數</span>
-        <span class="laundry__level" id="laundryLevel">—</span>
-        <p class="laundry__reason" id="laundryReason"></p>
-      </div>
-    </section>
-
-    <!-- ===== 未來 7 天預報 ===== -->
-    <section class="card">
-      <h2 class="section-title">未來 7 天</h2>
-      <div class="forecast" id="forecast"></div>
-    </section>
-
     <section class="actions">
       <button class="btn" id="refreshBtn">重新取得天氣</button>
       <button class="btn" id="notifyBtn">開啟每日通知</button>
@@ -76,30 +59,30 @@
 
     <p class="note" id="message" role="status" aria-live="polite"></p>
 
-    <!-- ===== AI 穿搭小幫手 ===== -->
-    <section class="card chat">
-      <h2 class="section-title">問問穿搭小幫手</h2>
-      <p class="note">AI 會參考東吳現在的天氣，回答你的穿搭問題。</p>
+    <!-- ===== 穿搭分享（人氣穿搭＋相近穿搭） ===== -->
+    <section class="card outfit-gallery" id="gallerySection">
+      <div class="section-head">
+        <h2 class="section-title">跟今天天氣相近的穿搭</h2>
+        <div class="section-actions">
+          <a class="btn ghost" href="#uploadSection">📷 我也要分享</a>
+          <button type="button" class="btn ghost" id="reloadOutfitsBtn">重新整理</button>
+        </div>
+      </div>
+      <p class="note" id="recHint" aria-live="polite"></p>
+      <p class="react-legend">幫喜歡的穿搭按讚：<span>👍🏼 最符合今天天氣</span><span>🩵 最好看</span><span>🫪 最有趣</span></p>
 
-      <div class="chat__log" id="chatLog" aria-live="polite"></div>
-
-      <div class="chat__chips" id="chatChips">
-        <button type="button" class="chip">今天要帶外套嗎？</button>
-        <button type="button" class="chip">明天穿什麼好？</button>
-        <button type="button" class="chip">這週哪天適合曬衣服？</button>
-        <button type="button" class="chip">大家這種天氣都怎麼穿？</button>
+      <div class="popular" id="popular" hidden>
+        <h3 class="popular__title">🏆 人氣穿搭 <span class="popular__sub" id="popularSub"></span></h3>
+        <div class="popular__grid" id="popularGrid"></div>
       </div>
 
-      <form class="chat__form" id="chatForm">
-        <input id="chatInput" type="text" maxlength="300" autocomplete="off" placeholder="例如：下午要去夜市，穿什麼好？" />
-        <button type="submit" class="btn" id="chatSendBtn">送出</button>
-      </form>
+      <div class="gallery" id="gallery"></div>
     </section>
 
     <!-- ===== 穿搭保暖判斷 & 分享 ===== -->
-    <section class="card outfit-upload">
+    <section class="card outfit-upload" id="uploadSection">
       <h2 class="section-title">穿搭保暖判斷 ＆ 分享</h2>
-      <p class="note">選照片讓 AI 幫你辨識衣物（或自己勾選），用國際標準 ISO 7730 算出今天穿這樣夠不夠暖；覺得不錯再上傳分享。</p>
+      <p class="note">選一張今天的穿搭照就能上傳分享；想知道穿這樣夠不夠暖，可以展開「其他選填」。</p>
 
       <form id="uploadForm" class="upload-form">
         <label class="drop" for="photo">
@@ -109,10 +92,13 @@
         <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
 
         <div class="upload-form__fields">
+          <details class="more" id="moreOptions">
+            <summary>其他選填（保暖判斷、備註、體感）</summary>
+            <div class="more__body">
           <div class="judge">
             <div class="judge__head">
               <span class="judge__title">今天穿了什麼？</span>
-              <button type="button" class="btn ghost small" id="identifyBtn">🤖 AI 看照片幫我勾</button>
+              <button type="button" class="btn ghost small" id="identifyBtn">AI 辨識</button>
             </div>
             <p class="note" id="identifyMsg" role="status" aria-live="polite"></p>
             <div class="clothes" id="clothesBox"></div>
@@ -155,27 +141,59 @@
             <label><input type="radio" name="feeling" value="ok" /> 😊 剛好</label>
             <label><input type="radio" name="feeling" value="hot" /> 🥵 會熱</label>
           </fieldset>
+            </div>
+          </details>
           <button type="submit" class="btn" id="submitBtn">上傳穿搭</button>
           <p class="note" id="uploadMsg" role="status" aria-live="polite"></p>
         </div>
       </form>
     </section>
 
-    <section class="card outfit-gallery">
-      <div class="section-head">
-        <h2 class="section-title">跟今天天氣相近的穿搭</h2>
-        <button type="button" class="btn ghost" id="reloadOutfitsBtn">重新整理</button>
+    <!-- ===== 今日出門提醒＋曬衣建議 ===== -->
+    <section class="card today">
+      <h2 class="section-title">今日出門提醒</h2>
+      <p class="tip" id="tipText" aria-live="polite">等待天氣資料…</p>
+      <div class="laundry" id="laundry" hidden>
+        <span class="laundry__label">👕 曬衣指數</span>
+        <span class="laundry__level" id="laundryLevel">—</span>
+        <p class="laundry__reason" id="laundryReason"></p>
       </div>
-      <p class="note" id="recHint" aria-live="polite"></p>
-
-      <div class="popular" id="popular" hidden>
-        <h3 class="popular__title">🏆 人氣穿搭 <span class="popular__sub" id="popularSub"></span></h3>
-        <div class="popular__grid" id="popularGrid"></div>
-      </div>
-
-      <div class="gallery" id="gallery"></div>
     </section>
+
+    <!-- ===== 未來 7 天預報 ===== -->
+    <section class="card">
+      <h2 class="section-title">未來 7 天</h2>
+      <div class="forecast" id="forecast"></div>
+    </section>
+
+    <!-- ===== AI 穿搭小幫手 ===== -->
+    <section class="card chat">
+      <h2 class="section-title">問問穿搭小幫手</h2>
+      <p class="note">AI 會參考東吳現在的天氣，回答你的穿搭問題。</p>
+
+      <div class="chat__log" id="chatLog" aria-live="polite"></div>
+
+      <div class="chat__chips" id="chatChips">
+        <button type="button" class="chip">今天要帶外套嗎？</button>
+        <button type="button" class="chip">明天穿什麼好？</button>
+        <button type="button" class="chip">這週哪天適合曬衣服？</button>
+        <button type="button" class="chip">大家這種天氣都怎麼穿？</button>
+      </div>
+
+      <form class="chat__form" id="chatForm">
+        <input id="chatInput" type="text" maxlength="300" autocomplete="off" placeholder="例如：下午要去夜市，穿什麼好？" />
+        <button type="submit" class="btn" id="chatSendBtn">送出</button>
+      </form>
+    </section>
+
   </main>
+
+  <footer class="site-footer">
+    <p>看到不適當的照片，或不小心上傳了照片想刪除，請寄信給我：
+      <a href="mailto:joycehuang960426@gmail.com?subject=%E7%85%A7%E7%89%87%E5%88%AA%E9%99%A4%E7%94%B3%E8%AB%8B">joycehuang960426@gmail.com</a>
+    </p>
+    <p>東吳大學 計算機概論 期末專案</p>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
     <!-- 同意視窗（AI 使用提醒、照片公開同意共用） -->
