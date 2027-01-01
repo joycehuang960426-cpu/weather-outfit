@@ -820,6 +820,7 @@ async function loadRecommendations() {
 
 function resetUploadForm() {
   ui.uploadForm.reset();
+  document.getElementById('moreOptions').open = false;
   setClothes([]);
   lastJudge = null;
   ui.judgeResult.hidden = true;
@@ -919,14 +920,14 @@ async function submitOutfit(e) {
 
 const AI_NOTICE = `<ul>
   <li>AI 回答由 Google Gemini 產生，<strong>可能不正確</strong>，僅供參考，請依實際天氣自行判斷。</li>
-  <li>使用「AI 看照片」時，照片會傳給 Google Gemini 辨識衣物；本網站不會儲存（除非你另外按「上傳穿搭」）。</li>
+  <li>使用「AI 辨識」時，照片會傳給 Google Gemini 辨識衣物；本網站不會儲存（除非你另外按「上傳穿搭」）。</li>
   <li>Google 免費方案可能會用送出的內容改善服務，請不要傳送臉部清楚或含個人資料的照片、訊息。</li>
 </ul>`;
 
 const PHOTO_NOTICE = `<ul>
   <li>這張照片與備註會<strong>公開顯示</strong>在本網站，任何開啟網站的人都看得到。</li>
   <li>請勿上傳他人照片或露出個人資料（學號、車牌、住址等），建議只拍衣服、不露臉。</li>
-  <li>之後想刪除照片，請聯絡網站管理者。</li>
+  <li>之後想刪除照片，請寄信到 <strong>joycehuang960426@gmail.com</strong>。</li>
 </ul>`;
 
 // 跳出視窗，回傳 true（同意）或 false（取消）
@@ -1152,7 +1153,7 @@ function renderJudge() {
 
 function runJudge() {
   if (!lastWeather || !lastWeather.main) { ui.identifyMsg.textContent = '還沒取得天氣資料，請稍等一下。'; return; }
-  if (!selectedClothes.size) { ui.identifyMsg.textContent = '請先勾選今天穿的衣服，或用 AI 看照片幫你勾。'; return; }
+  if (!selectedClothes.size) { ui.identifyMsg.textContent = '請先勾選今天穿的衣服，或按「AI 辨識」幫你勾。'; return; }
   const activity = ui.activity.value;
   const clo = totalClo();
   const { pmv, ppd } = pmvPpd(pmvInputs(clo, activity));
