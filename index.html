@@ -96,10 +96,10 @@
       </form>
     </section>
 
-    <!-- ===== 新增：穿搭分享 ===== -->
+    <!-- ===== 穿搭保暖判斷 & 分享 ===== -->
     <section class="card outfit-upload">
-      <h2 class="section-title">分享我今天的穿搭</h2>
-      <p class="note">上傳時，系統會自動記下當下的氣溫與天氣。</p>
+      <h2 class="section-title">穿搭保暖判斷 ＆ 分享</h2>
+      <p class="note">選照片讓 AI 幫你辨識衣物（或自己勾選），用國際標準 ISO 7730 算出今天穿這樣夠不夠暖；覺得不錯再上傳分享。</p>
 
       <form id="uploadForm" class="upload-form">
         <label class="drop" for="photo">
@@ -109,6 +109,42 @@
         <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
 
         <div class="upload-form__fields">
+          <div class="judge">
+            <div class="judge__head">
+              <span class="judge__title">今天穿了什麼？</span>
+              <button type="button" class="btn ghost small" id="identifyBtn">🤖 AI 看照片幫我勾</button>
+            </div>
+            <p class="note" id="identifyMsg" role="status" aria-live="polite"></p>
+            <div class="clothes" id="clothesBox"></div>
+
+            <label class="field">
+              <span>今天主要的活動</span>
+              <select id="activity">
+                <option value="walk" selected>🚶 走路通勤、走校園</option>
+                <option value="sit">🪑 坐著上課、待在室內</option>
+                <option value="scooter">🛵 騎機車、腳踏車</option>
+              </select>
+            </label>
+
+            <button type="button" class="btn" id="judgeBtn">🌡️ 計算夠不夠暖</button>
+
+            <div class="judge-result" id="judgeResult" hidden>
+              <div class="pmv">
+                <div class="pmv__track"><span class="pmv__dot" id="pmvDot"></span></div>
+                <div class="pmv__labels"><span>很冷</span><span>剛好</span><span>很熱</span></div>
+              </div>
+              <p class="judge-result__verdict" id="judgeVerdict"></p>
+              <p class="judge-result__detail" id="judgeDetail"></p>
+              <div class="judge-feedback">
+                <span>實際穿起來：</span>
+                <button type="button" class="chip" data-feel="cold">🥶 會冷</button>
+                <button type="button" class="chip" data-feel="ok">😊 剛好</button>
+                <button type="button" class="chip" data-feel="hot">🥵 會熱</button>
+              </div>
+              <p class="note" id="calibNote"></p>
+            </div>
+          </div>
+
           <label class="field">
             <span>備註（選填）</span>
             <textarea id="outfitNote" maxlength="200" rows="3" placeholder="例如：外套有點厚，下午會熱"></textarea>
@@ -131,11 +167,28 @@
         <button type="button" class="btn ghost" id="reloadOutfitsBtn">重新整理</button>
       </div>
       <p class="note" id="recHint" aria-live="polite"></p>
+
+      <div class="popular" id="popular" hidden>
+        <h3 class="popular__title">🏆 人氣穿搭 <span class="popular__sub" id="popularSub"></span></h3>
+        <div class="popular__grid" id="popularGrid"></div>
+      </div>
+
       <div class="gallery" id="gallery"></div>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+    <!-- 同意視窗（AI 使用提醒、照片公開同意共用） -->
+  <dialog class="modal" id="consentModal" aria-labelledby="modalTitle">
+    <form method="dialog" class="modal__box">
+      <h3 class="modal__title" id="modalTitle"></h3>
+      <div class="modal__body" id="modalBody"></div>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" value="cancel">取消</button>
+        <button class="btn" value="ok" id="modalOk">同意</button>
+      </div>
+    </form>
+  </dialog>
   <script src="app.js" defer></script>
 </body>
 </html>
