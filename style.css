@@ -30,8 +30,11 @@ body {
 .app-shell {
   width: min(960px, 100%);
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 防止 7 天預報把整頁撐寬（手機版） */
   gap: 20px;
 }
+
+.card { min-width: 0; }
 
 .hero {
   display: flex;
@@ -721,6 +724,22 @@ body {
 .more[open] > summary::before { content: "－ "; }
 .more[open] > summary { color: inherit; border-bottom: 1px solid var(--stroke); }
 .more__body { display: grid; gap: 14px; padding: 14px; }
+
+/* 手機：穿搭照片一排兩張，不要一張佔滿整個螢幕 */
+@media (max-width: 640px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  /* 人氣穿搭三張排一排，只留名次、氣溫和按讚 */
+  .popular__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .popular .shot figcaption { padding: 6px; }
+  .popular .shot__feeling, .popular .shot__clo, .popular .shot__note { display: none; }
+  .popular .react { font-size: 10px; }
+  .popular .reacts { gap: 2px; }
+  .popular { padding: 10px; }
+  .shot figcaption { padding: 8px; font-size: 12px; }
+  .popular__badge { font-size: 11px; padding: 2px 8px; }
+  .reacts { gap: 4px; }
+  .react { font-size: 11px; gap: 2px; padding: 3px 0; }
+}
 
 .section-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .section-actions a.btn { text-decoration: none; }
